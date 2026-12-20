@@ -1,0 +1,174 @@
+name: Gerar APK Calculadora v1
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/calc-v1.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Montar o projeto Android
+        run: |
+          A=android/app/src/main
+          mkdir -p $A/java/br/com/cuscuzeira/calc $A/res/values $A/assets
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do mkdir -p $A/res/mipmap-$d; cp .github/workflows/icone.png $A/res/mipmap-$d/ic_launcher.png; done
+          echo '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' | base64 -d | gunzip > $A/assets/index.html
+          grep -q 'Calculadora Cuscuzeira' $A/assets/index.html
+          cp .github/workflows/comanda.keystore android/comanda.keystore
+          cat > android/settings.gradle <<'XEOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "Calculadora"
+          include ':app'
+          XEOF
+          cat > android/build.gradle <<'XEOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          XEOF
+          cat > android/gradle.properties <<'XEOF'
+          android.useAndroidX=true
+          org.gradle.jvmargs=-Xmx2g
+          XEOF
+          cat > android/app/build.gradle <<'XEOF'
+          plugins { id 'com.android.application' }
+
+          def vCode = (project.findProperty('versionCode') ?: '1').toString().toInteger()
+
+          android {
+              namespace 'br.com.cuscuzeira.calc'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'br.com.cuscuzeira.calc'
+                  minSdk 21
+                  targetSdk 34
+                  versionCode vCode
+                  versionName "1.${vCode}"
+              }
+              signingConfigs {
+                  release {
+                      storeFile file('../comanda.keystore')
+                      storePassword 'comanda123'
+                      keyAlias 'comanda'
+                      keyPassword 'comanda123'
+                  }
+              }
+              buildTypes {
+                  release {
+                      minifyEnabled false
+                      signingConfig signingConfigs.release
+                  }
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.webkit:webkit:1.11.0'
+          }
+          XEOF
+          cat > $A/AndroidManifest.xml <<'XEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:allowBackup="true"
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="portrait"
+                      android:windowSoftInputMode="adjustResize"
+                      android:configChanges="orientation|screenSize|keyboardHidden|keyboard|screenLayout">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          XEOF
+          cat > $A/res/values/strings.xml <<'XEOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <string name="app_name">Calculadora Cuscuzeira</string>
+          </resources>
+          XEOF
+          cat > $A/java/br/com/cuscuzeira/calc/MainActivity.java <<'XEOF'
+          package br.com.cuscuzeira.calc;
+
+          import android.app.Activity;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+
+          import androidx.webkit.WebViewAssetLoader;
+
+          public class MainActivity extends Activity {
+              private WebView web;
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  if (Build.VERSION.SDK_INT >= 21) getWindow().setStatusBarColor(0xFFB87300);
+                  web = new WebView(this);
+                  setContentView(web);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setTextZoom(100);
+                  final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                          .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                          .build();
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                          return loader.shouldInterceptRequest(request.getUrl());
+                      }
+                  });
+                  web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+              }
+          }
+          XEOF
+
+      - name: Montar o APK
+        working-directory: android
+        run: |
+          gradle assembleRelease --no-daemon -PversionCode=$((100 + ${{ github.run_number }}))
+          cp app/build/outputs/apk/release/app-release.apk ../calculadora-cuscuzeira.apk
+
+      - name: Publicar para download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: calc-1
+          name: Calculadora Cuscuzeira 1
+          files: calculadora-cuscuzeira.apk
+          make_latest: false
